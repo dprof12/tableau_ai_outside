@@ -3,10 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tableau AI Outside - Embedding API v3 Preview</title>
+  <title>Visualisasi | Satu Data Jakarta — AI Insight Outside</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css" />
   <script>
-    window.__tableauSdkStatus = { loaded: false, error: null, url: 'https://analytic.jakarta.go.id/javascripts/api/tableau.embedding.3.latest.min.js' };
+    window.__tableauSdkStatus = {
+      loaded: false,
+      error: null,
+      url: 'https://analytic.jakarta.go.id/javascripts/api/tableau.embedding.3.latest.min.js'
+    };
   </script>
   <script
     type="module"
@@ -18,49 +25,182 @@
   <script src="./js/embed-insight.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <div class="topbar-title">Tableau AI Outside</div>
-      <div class="topbar-sub">Embedding API v3 + Insight AI di luar iframe Tableau</div>
-    </div>
-    <div class="lang-toggle" role="group" aria-label="Bahasa Insight">
-      <button type="button" class="lang-btn active" data-lang="id">ID</button>
-      <button type="button" class="lang-btn" data-lang="en">EN</button>
+  <!-- Top Header matching Satu Data Jakarta -->
+  <header class="sd-header">
+    <div class="sd-header-inner">
+      <a href="#" class="sd-brand" onclick="return false;">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M18 3L5 8.5V17.5C5 25.4 10.55 32.65 18 34.5C25.45 32.65 31 25.4 31 17.5V8.5L18 3Z" fill="#0b4a8b" />
+          <path d="M18 7.5L14.5 14H16.6V23.5H19.4V14H21.5L18 7.5Z" fill="#fbbf24" />
+          <rect x="13" y="24.5" width="10" height="2" rx="1" fill="#ffffff" />
+        </svg>
+        <div class="sd-brand-text">
+          <span class="sd-brand-title">Satu Data</span>
+          <span class="sd-brand-sub">JAKARTA</span>
+        </div>
+      </a>
+
+      <nav class="sd-nav" aria-label="Navigasi Utama">
+        <a href="#" class="sd-nav-link" onclick="return false;">Home</a>
+        <a href="#" class="sd-nav-link" onclick="return false;">Open Data</a>
+        <a href="#" class="sd-nav-link" onclick="return false;">Statistik Sektoral</a>
+        <a href="#" class="sd-nav-link active" onclick="return false;">Visualisasi</a>
+        <a href="#" class="sd-nav-link" onclick="return false;">SPLD</a>
+        <a href="#" class="sd-nav-link" onclick="return false;">Jakarta Satu</a>
+        <a href="#" class="sd-nav-link" onclick="return false;">Jakarta Global City</a>
+      </nav>
+
+      <div class="sd-header-right">
+        <a href="#" class="sd-help-link" onclick="return false;">Bantuan</a>
+        <div class="lang-toggle" role="group" aria-label="Bahasa Insight">
+          <button type="button" class="lang-btn active" data-lang="id">ID</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <div class="sd-top-search">
+          <input type="text" id="top-search-input" placeholder="Cari visualisasi..." />
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="layout">
-    <aside class="sidebar">
-      <div class="sidebar-label">Dashboard Perhubungan</div>
-      <button
-        type="button"
-        class="nav-btn active"
-        data-title="Jumlah Penumpang Angkutan Umum yang Terlayani"
-        data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_1_1_1"
-      >
-        Jumlah Penumpang Angkutan Umum yang Terlayani
-        <small>DashboardPerhubungan / 12_1_1_1</small>
+  <!-- Breadcrumb Bar -->
+  <div class="sd-breadcrumb-bar">
+    <div class="sd-breadcrumb">
+      <span>Home</span>
+      <span class="sep">/</span>
+      <span>Visualisasi</span>
+      <span class="sep">/</span>
+      <span class="current">Perhubungan</span>
+    </div>
+    <div class="sd-actions">
+      <button type="button" id="refresh-insight-btn" class="sd-icon-btn" title="Muat ulang Insight AI">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
       </button>
-      <button
-        type="button"
-        class="nav-btn"
-        data-title="Jumlah Penumpang Kereta Api"
-        data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_1_1_4"
-      >
-        Jumlah Penumpang Kereta Api
-        <small>DashboardPerhubungan / 12_1_1_4</small>
-      </button>
+    </div>
+  </div>
 
-      <div class="custom-url-group">
-        <div class="sidebar-label">Custom View URL</div>
-        <input
-          id="custom-url-input"
-          class="custom-url-input"
-          type="text"
-          placeholder="https://analytic.jakarta.go.id/views/..."
-        />
-        <button id="load-custom-btn" type="button" class="btn-primary">Muat Dashboard</button>
+  <!-- 2-Column Content -->
+  <main class="sd-layout">
+    <aside class="sd-sidebar">
+      <div class="sd-sidebar-search">
+        <div class="sd-sidebar-search-wrap">
+          <input type="text" id="sidebar-search-input" placeholder="Apa yang dicari?" />
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </div>
       </div>
+
+      <div class="sd-category-list">
+        <div class="sd-cat-group open">
+          <button type="button" class="sd-cat-header">
+            <span class="sd-cat-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="14" rx="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </span>
+            <span>Mobilitas Publik</span>
+            <svg class="sd-cat-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="sd-cat-items">
+            <button
+              type="button"
+              class="nav-btn active"
+              data-title="Jumlah Penumpang Angkutan Umum yang Terlayani"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_1_1_1"
+            >
+              Jumlah Penumpang Angkutan Umum yang Terlayani
+            </button>
+            <button
+              type="button"
+              class="nav-btn"
+              data-title="Jumlah Penumpang Kereta Api"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_1_1_4"
+            >
+              Jumlah Penumpang Kereta Api
+            </button>
+          </div>
+        </div>
+
+        <div class="sd-cat-group">
+          <button type="button" class="sd-cat-header">
+            <span class="sd-cat-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 20c2-1 4-1 6 0s4 1 6 0 4-1 6 0" />
+                <path d="M4 16l2-7h12l2 7" />
+              </svg>
+            </span>
+            <span>Transportasi Air</span>
+            <svg class="sd-cat-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="sd-cat-items">
+            <div class="sd-cat-empty">Gunakan Custom URL di bawah untuk menguji view lain.</div>
+          </div>
+        </div>
+
+        <div class="sd-cat-group">
+          <button type="button" class="sd-cat-header">
+            <span class="sd-cat-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="6" width="18" height="11" rx="2" />
+                <circle cx="7.5" cy="17.5" r="1.5" />
+                <circle cx="16.5" cy="17.5" r="1.5" />
+              </svg>
+            </span>
+            <span>Transportasi Darat</span>
+            <svg class="sd-cat-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="sd-cat-items">
+            <div class="sd-cat-empty">Gunakan Custom URL di bawah untuk menguji view lain.</div>
+          </div>
+        </div>
+
+        <div class="sd-cat-group">
+          <button type="button" class="sd-cat-header">
+            <span class="sd-cat-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </span>
+            <span>Keselamatan dan Pengendalian Lalu Lintas</span>
+            <svg class="sd-cat-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="sd-cat-items">
+            <div class="sd-cat-empty">Gunakan Custom URL di bawah untuk menguji view lain.</div>
+          </div>
+        </div>
+      </div>
+
+      <details class="custom-url-details">
+        <summary>Uji Custom View URL</summary>
+        <div class="custom-url-group">
+          <input
+            id="custom-url-input"
+            class="custom-url-input"
+            type="text"
+            placeholder="Paste URL Tableau lengkap..."
+          />
+          <button id="load-custom-btn" type="button" class="btn-primary">Muat Dashboard</button>
+        </div>
+      </details>
     </aside>
 
     <section class="main-content">
@@ -74,14 +214,14 @@
 
       <div class="card">
         <div class="insight-card-header">
-          <span class="insight-card-title">Insight AI (Di Luar Tableau)</span>
-          <span class="insight-badge">Auto-sync filter</span>
+          <span class="insight-card-title">Insight</span>
+          <span class="insight-badge">AI · Auto-sync filter</span>
         </div>
         <div id="ai-insight-box"></div>
       </div>
 
-      <details class="card diag-panel" open>
-        <summary>Diagnostic / Debug Panel</summary>
+      <details class="card diag-panel">
+        <summary>Diagnostic / Debug Panel (Embedding API v3 Telemetry)</summary>
         <div class="diag-grid">
           <div class="diag-item">
             <strong>1. Embedding API v3 SDK</strong>
@@ -113,6 +253,8 @@
       const urlBadgeEl = document.getElementById('active-dashboard-url');
       const customUrlInput = document.getElementById('custom-url-input');
       const loadCustomBtn = document.getElementById('load-custom-btn');
+      const refreshInsightBtn = document.getElementById('refresh-insight-btn');
+      const sidebarSearchInput = document.getElementById('sidebar-search-input');
 
       const diagSdk = document.getElementById('diag-sdk');
       const diagSheets = document.getElementById('diag-sheets');
@@ -195,6 +337,14 @@
         });
       }
 
+      // Accordion category toggle
+      document.querySelectorAll('.sd-cat-header').forEach((header) => {
+        header.addEventListener('click', () => {
+          header.closest('.sd-cat-group').classList.toggle('open');
+        });
+      });
+
+      // Sidebar dashboard navigation
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
@@ -203,6 +353,18 @@
         });
       });
 
+      // Sidebar search filter
+      if (sidebarSearchInput) {
+        sidebarSearchInput.addEventListener('input', () => {
+          const q = sidebarSearchInput.value.trim().toLowerCase();
+          document.querySelectorAll('.nav-btn').forEach((btn) => {
+            const match = btn.textContent.toLowerCase().includes(q);
+            btn.classList.toggle('hidden-item', !match);
+          });
+        });
+      }
+
+      // Custom URL loader
       loadCustomBtn.addEventListener('click', () => {
         const val = customUrlInput.value.trim();
         if (!val) return;
@@ -210,6 +372,7 @@
         mountDashboard(val, 'Custom Dashboard');
       });
 
+      // Language toggle
       document.querySelectorAll('.lang-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.lang-btn').forEach((b) => b.classList.remove('active'));
@@ -221,7 +384,15 @@
         });
       });
 
-      // Poll briefly for SDK registration status in diagnostic box
+      // Manual refresh button
+      if (refreshInsightBtn) {
+        refreshInsightBtn.addEventListener('click', () => {
+          if (activeController) {
+            activeController.refresh(currentLanguage);
+          }
+        });
+      }
+
       setTimeout(() => updateDiagnosticUI(window.__tableauAIOutsideDebug), 1500);
       mountDashboard(currentUrl, currentTitle);
     })();
