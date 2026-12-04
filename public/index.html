@@ -77,6 +77,13 @@
       <span class="current">Perhubungan</span>
     </div>
     <div class="sd-actions">
+      <button type="button" id="share-btn" class="sd-icon-btn" title="Salin URL Tableau aktif">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+          <polyline points="16 6 12 2 8 6" />
+          <line x1="12" y1="2" x2="12" y2="15" />
+        </svg>
+      </button>
       <button type="button" id="refresh-insight-btn" class="sd-icon-btn" title="Muat ulang Insight AI">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="23 4 23 10 17 10" />
@@ -87,7 +94,7 @@
   </div>
 
   <!-- 2-Column Content -->
-  <main class="sd-layout">
+  <main id="sd-layout" class="sd-layout">
     <aside class="sd-sidebar">
       <div class="sd-sidebar-search">
         <div class="sd-sidebar-search-wrap">
@@ -97,6 +104,11 @@
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
         </div>
+        <button type="button" id="sidebar-collapse-btn" class="sd-collapse-btn" title="Perkecil / buka sidebar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
       </div>
 
       <div class="sd-category-list">
@@ -204,11 +216,7 @@
     </aside>
 
     <section class="main-content">
-      <div class="card">
-        <div class="viz-header">
-          <h1 id="active-dashboard-title" class="viz-title">Jumlah Penumpang Angkutan Umum yang Terlayani</h1>
-          <span id="active-dashboard-url" class="viz-url-badge"></span>
-        </div>
+      <div class="card viz-card">
         <div id="viz-mount"></div>
       </div>
 
@@ -222,6 +230,9 @@
 
       <details class="card diag-panel">
         <summary>Diagnostic / Debug Panel (Embedding API v3 Telemetry)</summary>
+        <div class="diag-url-row">
+          <strong>Active Clean URL:</strong> <span id="active-dashboard-url">-</span>
+        </div>
         <div class="diag-grid">
           <div class="diag-item">
             <strong>1. Embedding API v3 SDK</strong>
@@ -247,13 +258,15 @@
 
   <script>
     (function () {
+      const sdLayout = document.getElementById('sd-layout');
+      const sidebarCollapseBtn = document.getElementById('sidebar-collapse-btn');
       const vizMount = document.getElementById('viz-mount');
       const insightBox = document.getElementById('ai-insight-box');
-      const titleEl = document.getElementById('active-dashboard-title');
       const urlBadgeEl = document.getElementById('active-dashboard-url');
       const customUrlInput = document.getElementById('custom-url-input');
       const loadCustomBtn = document.getElementById('load-custom-btn');
       const refreshInsightBtn = document.getElementById('refresh-insight-btn');
+      const shareBtn = document.getElementById('share-btn');
       const sidebarSearchInput = document.getElementById('sidebar-search-input');
 
       const diagSdk = document.getElementById('diag-sdk');
@@ -316,15 +329,24 @@
         const cleanUrl = window.TableauAIOutside.cleanTableauUrl(rawUrl);
         currentUrl = cleanUrl;
         currentTitle = title || cleanUrl;
-
-        titleEl.textContent = currentTitle;
-        urlBadgeEl.textContent = cleanUrl;
+        if (urlBadgeEl) {
+          urlBadgeEl.textContent = cleanUrl;
+        }
 
         vizMount.innerHTML = '';
         const viz = document.createElement('tableau-viz');
         viz.setAttribute('src', cleanUrl);
         viz.setAttribute('toolbar', 'hidden');
         viz.setAttribute('hide-tabs', '');
+        viz.setAttribute('width', '100%');
+        viz.setAttribute('height', '820');
+        viz.addEventListener('vizresize', (e) => {
+          const newHeight = e && e.detail && e.detail.height;
+          if (newHeight && Number(newHeight) > 400) {
+            viz.style.height = `${Number(newHeight)}px`;
+            viz.setAttribute('height', String(Number(newHeight)));
+          }
+        });
         vizMount.appendChild(viz);
 
         activeController = window.TableauAIOutside.attach({
@@ -334,6 +356,13 @@
           language: currentLanguage,
           dashboardTitle: currentTitle,
           onDebug: updateDiagnosticUI
+        });
+      }
+
+      // Sidebar collapse toggle
+      if (sidebarCollapseBtn && sdLayout) {
+        sidebarCollapseBtn.addEventListener('click', () => {
+          sdLayout.classList.toggle('sidebar-collapsed');
         });
       }
 
@@ -390,6 +419,13 @@
           if (activeController) {
             activeController.refresh(currentLanguage);
           }
+        });
+      }
+
+      // Copy active URL button
+      if (shareBtn && navigator.clipboard) {
+        shareBtn.addEventListener('click', () => {
+          navigator.clipboard.writeText(currentUrl).catch(() => {});
         });
       }
 
