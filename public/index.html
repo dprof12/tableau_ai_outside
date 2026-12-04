@@ -130,10 +130,26 @@
             <button
               type="button"
               class="nav-btn active"
-              data-title="Jumlah Penumpang Angkutan Umum yang Terlayani"
+              data-title="Jumlah Penumpang Angkutan Umum yang Terlayani Perhari"
               data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_1_1_1"
             >
-              Jumlah Penumpang Angkutan Umum yang Terlayani
+              Jumlah Penumpang Angkutan Umum yang Terlayani Perhari
+            </button>
+            <button
+              type="button"
+              class="nav-btn"
+              data-title="Jumlah Penumpang Light Rail Transit (LRT) Jabodebek Menurut Bulan"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_1_1_2"
+            >
+              Jumlah Penumpang Light Rail Transit (LRT) Jabodebek Menurut Bulan
+            </button>
+            <button
+              type="button"
+              class="nav-btn"
+              data-title="Jumlah Penumpang Angkutan Umum Berbasis Perairan"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_1_1_3"
+            >
+              Jumlah Penumpang Angkutan Umum Berbasis Perairan
             </button>
             <button
               type="button"
@@ -160,7 +176,22 @@
             </svg>
           </button>
           <div class="sd-cat-items">
-            <div class="sd-cat-empty">Gunakan Custom URL di bawah untuk menguji view lain.</div>
+            <button
+              type="button"
+              class="nav-btn"
+              data-title="Total Penumpang Pelayaran dalam Negeri di Pelabuhan Utama"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_3_1_3"
+            >
+              Total Penumpang Pelayaran dalam Negeri di Pelabuhan Utama
+            </button>
+            <button
+              type="button"
+              class="nav-btn"
+              data-title="Bongkar/Muat Barang Angkutan Laut Antar Pulau di Pelabuhan Utama (Ton)"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_3_1_4"
+            >
+              Bongkar/Muat Barang Angkutan Laut Antar Pulau di Pelabuhan Utama (Ton)
+            </button>
           </div>
         </div>
 
@@ -179,7 +210,38 @@
             </svg>
           </button>
           <div class="sd-cat-items">
-            <div class="sd-cat-empty">Gunakan Custom URL di bawah untuk menguji view lain.</div>
+            <button
+              type="button"
+              class="nav-btn"
+              data-title="Angkutan Massal Bus Rapid Transit"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_2_1_1"
+            >
+              Angkutan Massal Bus Rapid Transit
+            </button>
+            <button
+              type="button"
+              class="nav-btn"
+              data-title="Angkutan Massal Perkeretaapian"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_2_1_2"
+            >
+              Angkutan Massal Perkeretaapian
+            </button>
+            <button
+              type="button"
+              class="nav-btn"
+              data-title="Kendaraan Umum Lainnya"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_2_1_4"
+            >
+              Kendaraan Umum Lainnya
+            </button>
+            <button
+              type="button"
+              class="nav-btn"
+              data-title="Jumlah Retribusi Parkir Provinsi DKI Jakarta Menurut Kabupaten/Kota"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_2_2_4"
+            >
+              Jumlah Retribusi Parkir Provinsi DKI Jakarta Menurut Kabupaten/Kota
+            </button>
           </div>
         </div>
 
@@ -196,7 +258,22 @@
             </svg>
           </button>
           <div class="sd-cat-items">
-            <div class="sd-cat-empty">Gunakan Custom URL di bawah untuk menguji view lain.</div>
+            <button
+              type="button"
+              class="nav-btn"
+              data-title="Indeks Fatalitas Kecelakaan Angkutan Umum Pertahun"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_4_1_1"
+            >
+              Indeks Fatalitas Kecelakaan Angkutan Umum Pertahun
+            </button>
+            <button
+              type="button"
+              class="nav-btn"
+              data-title="Kecepatan Rata-rata di Ruas Jalan pada Jam Sibuk"
+              data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_4_1_2"
+            >
+              Kecepatan Rata-rata di Ruas Jalan pada Jam Sibuk
+            </button>
           </div>
         </div>
       </div>
@@ -382,14 +459,29 @@
         });
       });
 
-      // Sidebar search filter
-      if (sidebarSearchInput) {
-        sidebarSearchInput.addEventListener('input', () => {
-          const q = sidebarSearchInput.value.trim().toLowerCase();
-          document.querySelectorAll('.nav-btn').forEach((btn) => {
+      // Sidebar & top search filter (auto-expands matching categories)
+      const topSearchInput = document.getElementById('top-search-input');
+      function applyDashboardSearch(rawQuery) {
+        const q = (rawQuery || '').trim().toLowerCase();
+        document.querySelectorAll('.sd-cat-group').forEach((group) => {
+          let hasMatch = false;
+          group.querySelectorAll('.nav-btn').forEach((btn) => {
             const match = btn.textContent.toLowerCase().includes(q);
             btn.classList.toggle('hidden-item', !match);
+            if (match) hasMatch = true;
           });
+          if (q && hasMatch) {
+            group.classList.add('open');
+          }
+        });
+      }
+      if (sidebarSearchInput) {
+        sidebarSearchInput.addEventListener('input', () => applyDashboardSearch(sidebarSearchInput.value));
+      }
+      if (topSearchInput) {
+        topSearchInput.addEventListener('input', () => {
+          if (sidebarSearchInput) sidebarSearchInput.value = topSearchInput.value;
+          applyDashboardSearch(topSearchInput.value);
         });
       }
 
