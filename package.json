@@ -1,0 +1,29 @@
+{
+  "name": "tableau-ai-outside",
+  "version": "1.0.0",
+  "description": "Tableau AI Insight rendered outside Tableau using Tableau Embedding API v3",
+  "main": "api/generate-insight.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev",
+    "preview": "npx serve -l 4173 public"
+  },
+  "keywords": [
+    "tableau",
+    "tableau-embedding-api-v3",
+    "ai",
+    "insights",
+    "gemini",
+    "openai",
+    "vercel"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.0",
+    "openai": "^4.86.0"
+  },
+  "devDependencies": {
+    "dotenv": "^16.4.7"
+  }
+}

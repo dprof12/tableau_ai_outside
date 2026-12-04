@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tableau AI Outside - Embedding API v3 Preview</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script>
+    window.__tableauSdkStatus = { loaded: false, error: null, url: 'https://analytic.jakarta.go.id/javascripts/api/tableau.embedding.3.latest.min.js' };
+  </script>
+  <script
+    type="module"
+    src="https://analytic.jakarta.go.id/javascripts/api/tableau.embedding.3.latest.min.js"
+    onload="window.__tableauSdkStatus.loaded = true;"
+    onerror="window.__tableauSdkStatus.error = 'Failed to load Tableau Embedding API v3 script';"
+  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="./js/embed-insight.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">Tableau AI Outside</div>
+      <div class="topbar-sub">Embedding API v3 + Insight AI di luar iframe Tableau</div>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Bahasa Insight">
+      <button type="button" class="lang-btn active" data-lang="id">ID</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-label">Dashboard Perhubungan</div>
+      <button
+        type="button"
+        class="nav-btn active"
+        data-title="Jumlah Penumpang Angkutan Umum yang Terlayani"
+        data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_1_1_1"
+      >
+        Jumlah Penumpang Angkutan Umum yang Terlayani
+        <small>DashboardPerhubungan / 12_1_1_1</small>
+      </button>
+      <button
+        type="button"
+        class="nav-btn"
+        data-title="Jumlah Penumpang Kereta Api"
+        data-url="https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_1_1_4"
+      >
+        Jumlah Penumpang Kereta Api
+        <small>DashboardPerhubungan / 12_1_1_4</small>
+      </button>
+
+      <div class="custom-url-group">
+        <div class="sidebar-label">Custom View URL</div>
+        <input
+          id="custom-url-input"
+          class="custom-url-input"
+          type="text"
+          placeholder="https://analytic.jakarta.go.id/views/..."
+        />
+        <button id="load-custom-btn" type="button" class="btn-primary">Muat Dashboard</button>
+      </div>
+    </aside>
+
+    <section class="main-content">
+      <div class="card">
+        <div class="viz-header">
+          <h1 id="active-dashboard-title" class="viz-title">Jumlah Penumpang Angkutan Umum yang Terlayani</h1>
+          <span id="active-dashboard-url" class="viz-url-badge"></span>
+        </div>
+        <div id="viz-mount"></div>
+      </div>
+
+      <div class="card">
+        <div class="insight-card-header">
+          <span class="insight-card-title">Insight AI (Di Luar Tableau)</span>
+          <span class="insight-badge">Auto-sync filter</span>
+        </div>
+        <div id="ai-insight-box"></div>
+      </div>
+
+      <details class="card diag-panel" open>
+        <summary>Diagnostic / Debug Panel</summary>
+        <div class="diag-grid">
+          <div class="diag-item">
+            <strong>1. Embedding API v3 SDK</strong>
+            <span id="diag-sdk">Checking...</span>
+          </div>
+          <div class="diag-item">
+            <strong>2. Worksheets &amp; Summary Data</strong>
+            <span id="diag-sheets">Waiting...</span>
+          </div>
+          <div class="diag-item">
+            <strong>3. Active Filters</strong>
+            <span id="diag-filters">-</span>
+          </div>
+          <div class="diag-item">
+            <strong>4. API Status</strong>
+            <span id="diag-api">-</span>
+          </div>
+        </div>
+        <pre id="diag-raw" class="diag-pre">Waiting for telemetry...</pre>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const vizMount = document.getElementById('viz-mount');
+      const insightBox = document.getElementById('ai-insight-box');
+      const titleEl = document.getElementById('active-dashboard-title');
+      const urlBadgeEl = document.getElementById('active-dashboard-url');
+      const customUrlInput = document.getElementById('custom-url-input');
+      const loadCustomBtn = document.getElementById('load-custom-btn');
+
+      const diagSdk = document.getElementById('diag-sdk');
+      const diagSheets = document.getElementById('diag-sheets');
+      const diagFilters = document.getElementById('diag-filters');
+      const diagApi = document.getElementById('diag-api');
+      const diagRaw = document.getElementById('diag-raw');
+
+      let currentLanguage = 'id';
+      let currentUrl = 'https://analytic.jakarta.go.id/views/DashboardPerhubungan/12_1_1_1';
+      let currentTitle = 'Jumlah Penumpang Angkutan Umum yang Terlayani';
+      let activeController = null;
+
+      function updateDiagnosticUI(debug) {
+        const sdkDefined = Boolean(window.customElements && window.customElements.get('tableau-viz'));
+        if (window.__tableauSdkStatus && window.__tableauSdkStatus.error) {
+          diagSdk.textContent = 'FAILED: ' + window.__tableauSdkStatus.error;
+        } else {
+          diagSdk.textContent = sdkDefined ? 'LOADED (<tableau-viz> registered)' : 'Loading...';
+        }
+
+        if (!debug) return;
+
+        if (debug.extractErrors && debug.extractErrors.length > 0 && debug.totalRows === 0) {
+          diagSheets.textContent = 'ERROR: ' + debug.extractErrors.map((e) => e.message).join('; ');
+        } else {
+          diagSheets.textContent =
+            debug.worksheets.length + ' worksheets, ' + debug.totalRows + ' total rows';
+        }
+
+        diagFilters.textContent =
+          debug.appliedFilters && debug.appliedFilters.length > 0
+            ? debug.appliedFilters.map((f) => f.fieldName + ': ' + f.appliedValues.join(', ')).join(' | ')
+            : 'None / Default';
+
+        diagApi.textContent = debug.lastApiStatus || '-';
+        diagRaw.textContent = JSON.stringify(
+          {
+            sdkStatus: window.__tableauSdkStatus,
+            sdkDefined,
+            firstInteractiveFired: debug.firstInteractiveFired,
+            lastEvent: debug.lastEvent,
+            dashboardName: debug.dashboardName,
+            worksheets: debug.worksheets,
+            appliedFilters: debug.appliedFilters,
+            extractErrors: debug.extractErrors,
+            lastApiStatus: debug.lastApiStatus
+          },
+          null,
+          2
+        );
+      }
+
+      function mountDashboard(rawUrl, title) {
+        if (activeController) {
+          activeController.detach();
+          activeController = null;
+        }
+
+        const cleanUrl = window.TableauAIOutside.cleanTableauUrl(rawUrl);
+        currentUrl = cleanUrl;
+        currentTitle = title || cleanUrl;
+
+        titleEl.textContent = currentTitle;
+        urlBadgeEl.textContent = cleanUrl;
+
+        vizMount.innerHTML = '';
+        const viz = document.createElement('tableau-viz');
+        viz.setAttribute('src', cleanUrl);
+        viz.setAttribute('toolbar', 'hidden');
+        viz.setAttribute('hide-tabs', '');
+        vizMount.appendChild(viz);
+
+        activeController = window.TableauAIOutside.attach({
+          vizElement: viz,
+          containerElement: insightBox,
+          apiUrl: '/api/generate-insight',
+          language: currentLanguage,
+          dashboardTitle: currentTitle,
+          onDebug: updateDiagnosticUI
+        });
+      }
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          mountDashboard(btn.dataset.url, btn.dataset.title);
+        });
+      });
+
+      loadCustomBtn.addEventListener('click', () => {
+        const val = customUrlInput.value.trim();
+        if (!val) return;
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        mountDashboard(val, 'Custom Dashboard');
+      });
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.lang-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentLanguage = btn.dataset.lang;
+          if (activeController) {
+            activeController.refresh(currentLanguage);
+          }
+        });
+      });
+
+      // Poll briefly for SDK registration status in diagnostic box
+      setTimeout(() => updateDiagnosticUI(window.__tableauAIOutsideDebug), 1500);
+      mountDashboard(currentUrl, currentTitle);
+    })();
+  </script>
+</body>
+</html>
