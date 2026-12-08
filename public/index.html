@@ -397,22 +397,52 @@
         );
       }
 
-      function mountDashboard(rawUrl, title) {
+      let activeWatchdogTimer = null;
+
+      function buildVizSrc(baseCleanUrl, forceRefresh) {
+        try {
+          const parsed = new URL(baseCleanUrl);
+          if (!parsed.searchParams.has('language')) {
+            parsed.searchParams.set('language', currentLanguage);
+          }
+          if (forceRefresh) {
+            parsed.searchParams.set(':refresh', 'y');
+          }
+          return parsed.toString();
+        } catch (_) {
+          const sep = baseCleanUrl.includes('?') ? '&' : '?';
+          return `${baseCleanUrl}${sep}language=${encodeURIComponent(currentLanguage)}${forceRefresh ? '&:refresh=y' : ''}`;
+        }
+      }
+
+      function mountDashboard(rawUrl, title, options = {}) {
+        const { forceRefresh = false, retryCount = 0 } = options;
+
+        if (activeWatchdogTimer) {
+          clearTimeout(activeWatchdogTimer);
+          activeWatchdogTimer = null;
+        }
         if (activeController) {
           activeController.detach();
           activeController = null;
         }
 
+        const existingViz = vizMount.querySelector('tableau-viz');
+        if (existingViz) {
+          existingViz.remove();
+        }
+        vizMount.innerHTML = '';
+
         const cleanUrl = window.TableauAIOutside.cleanTableauUrl(rawUrl);
+        const vizSrc = buildVizSrc(cleanUrl, forceRefresh);
         currentUrl = cleanUrl;
         currentTitle = title || cleanUrl;
         if (urlBadgeEl) {
-          urlBadgeEl.textContent = cleanUrl;
+          urlBadgeEl.textContent = vizSrc;
         }
 
-        vizMount.innerHTML = '';
         const viz = document.createElement('tableau-viz');
-        viz.setAttribute('src', cleanUrl);
+        viz.setAttribute('src', vizSrc);
         viz.setAttribute('toolbar', 'hidden');
         viz.setAttribute('hide-tabs', '');
         viz.setAttribute('width', '100%');
@@ -422,6 +452,12 @@
           if (newHeight && Number(newHeight) > 400) {
             viz.style.height = `${Number(newHeight)}px`;
             viz.setAttribute('height', String(Number(newHeight)));
+          }
+        });
+        viz.addEventListener('firstinteractive', () => {
+          if (activeWatchdogTimer) {
+            clearTimeout(activeWatchdogTimer);
+            activeWatchdogTimer = null;
           }
         });
         vizMount.appendChild(viz);
@@ -434,6 +470,31 @@
           dashboardTitle: currentTitle,
           onDebug: updateDiagnosticUI
         });
+
+        activeWatchdogTimer = setTimeout(() => {
+          const debug = window.__tableauAIOutsideDebug;
+          if (debug && debug.firstInteractiveFired) return;
+
+          if (retryCount < 1) {
+            mountDashboard(cleanUrl, currentTitle, { forceRefresh: true, retryCount: 1 });
+            return;
+          }
+
+          insightBox.innerHTML = `
+            <div class="error-view-inline">
+              <p class="error-inline-msg" style="margin-bottom: 10px;">
+                Dashboard Tableau belum merespons (kemungkinan sesi cross-site cookie diblokir browser pada domain preview <code>vercel.app</code>, atau sesi VizQL perlu di-refresh).
+              </p>
+              <button type="button" id="retry-viz-btn" class="btn-primary">Muat Ulang Dashboard</button>
+            </div>
+          `;
+          const retryBtn = document.getElementById('retry-viz-btn');
+          if (retryBtn) {
+            retryBtn.addEventListener('click', () => {
+              mountDashboard(cleanUrl, currentTitle, { forceRefresh: true, retryCount: 1 });
+            });
+          }
+        }, 12000);
       }
 
       // Sidebar collapse toggle
